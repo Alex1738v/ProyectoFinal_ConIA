@@ -13,10 +13,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.game3231102.game.model.Player
+import com.example.game3231102.game.model.Enemy
 
 @Composable
 fun GameCanvas(
     player: Player?,
+    enemies: List<Enemy>,
     onCanvasSizeChanged: (width: Float, height: Float) -> Unit,
     onPlayerDrag: (Float,Float) -> Unit,
     modifier: Modifier = Modifier
@@ -65,6 +67,13 @@ fun GameCanvas(
             drawPath(
                 path = shipPath,
                 color = Color.Blue
+            )
+        }
+        enemies.forEach{enemy->
+            drawRect(
+                color = Color.Red,
+                topLeft = Offset(enemy.x, enemy.y),
+                size = Size(enemy.width, enemy.height)
             )
         }
     }

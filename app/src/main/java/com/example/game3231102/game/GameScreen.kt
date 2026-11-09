@@ -14,9 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.game3231102.game.model.Player
+import com.example.game3231102.game.model.Enemy
 import com.example.game3231102.game.controller.PlayerController
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import kotlin.random.Random
+import androidx.compose.runtime.LaunchedEffect
+import com.example.game3231102.game.controller.EnemyController
+import kotlinx.coroutines.delay
+
 
 @Composable
 fun GameScreen(
@@ -25,11 +31,46 @@ fun GameScreen(
     val playerController = remember { PlayerController() }
     var canvasWidth by remember { mutableStateOf(0f) }
     var canvasHeight by remember { mutableStateOf(0f) }
+
     var player by remember {mutableStateOf<Player?>(null)}
+    var enemies by remember {mutableStateOf<List<Enemy>>(emptyList())}
+    val enemyController = remember { EnemyController() }
+    fun generateEnemy(){
+        val enemyWidth = 50f
+        val randomX = Random.nextFloat() * (canvasWidth - enemyWidth).coerceAtLeast(0f)
+        val newEnemy = Enemy(
+            x = randomX,
+            y = 0f
+        )
+        enemies = enemies + newEnemy
+    }
+
+    //Implementar el movimiento automático
+    LaunchedEffect(Unit) {
+        while(true){
+            delay(30L)
+            enemies = enemies.map{enemy->
+                enemyController.moveEnemy(
+                    enemy = enemy,
+                    speed = 5f
+                )
+
+                }.filter { enemy -> enemy.y < canvasHeight }
+            }
+        }
+    //Actualizar el movimiento del enemigo
+    LaunchedEffect(Unit) {
+        while(true){
+            delay(1500L)
+            generateEnemy()
+        }
+    }
+
     Box(modifier=Modifier.fillMaxSize()){
 
             GameCanvas(
                 player = player,
+                enemies = enemies,
                 onCanvasSizeChanged= {
                         width,height ->
                     canvasWidth=width
@@ -57,6 +98,7 @@ fun GameScreen(
                 },
                 modifier = Modifier.fillMaxSize()
             )
+
             Text(
                 text = "Space Shooter",
                 modifier = Modifier.align(Alignment.TopCenter),
