@@ -3,7 +3,6 @@ package com.example.game3231102.game
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
-import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -13,14 +12,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.game3231102.game.model.Player
-import com.example.game3231102.game.model.Enemy
-import com.example.game3231102.game.controller.PlayerController
+import com.example.game3231102.model.Player
+import com.example.game3231102.model.Enemy
+import com.example.game3231102.controller.PlayerController
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import kotlin.random.Random
 import androidx.compose.runtime.LaunchedEffect
-import com.example.game3231102.game.controller.EnemyController
+import com.example.game3231102.controller.EnemyController
 import kotlinx.coroutines.delay
 
 

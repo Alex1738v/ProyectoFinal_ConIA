@@ -1,4 +1,4 @@
-package com.example.game3231102.game.model
+package com.example.game3231102.model
 
 data class Enemy(
     val x: Float = 0f,

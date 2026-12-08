@@ -1,6 +1,6 @@
-package com.example.game3231102.game.controller
+package com.example.game3231102.controller
 
-import com.example.game3231102.game.model.Enemy
+import com.example.game3231102.model.Enemy
 
 class EnemyController {
     fun moveEnemy(enemy: Enemy, speed: Float): Enemy {

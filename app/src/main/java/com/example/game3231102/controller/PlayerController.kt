@@ -1,8 +1,6 @@
-package com.example.game3231102.game.controller
+package com.example.game3231102.controller
 
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.text.style.LineHeightStyle
-import com.example.game3231102.game.model.Player
+import com.example.game3231102.model.Player
 
 class PlayerController {
     fun moveTo(

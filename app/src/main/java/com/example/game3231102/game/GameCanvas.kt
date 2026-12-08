@@ -12,8 +12,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.input.pointer.pointerInput
-import com.example.game3231102.game.model.Player
-import com.example.game3231102.game.model.Enemy
+import com.example.game3231102.model.Player
+import com.example.game3231102.model.Enemy
 
 @Composable
 fun GameCanvas(
