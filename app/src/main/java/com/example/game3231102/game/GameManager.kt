@@ -1,0 +1,76 @@
+
+package com.example.game3231102.game
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.example.game3231102.controller.EnemyController
+import com.example.game3231102.model.Enemy
+import com.example.game3231102.model.GameState
+import kotlin.random.Random
+
+class GameManager(
+    initialState: GameState = GameState()
+) {
+
+    // Estado observable de la partida
+    var gameState: GameState by mutableStateOf(initialState)
+        private set
+
+    private val enemyController = EnemyController()
+
+    // Actualizar el estado completo
+    fun updateGameState(newState: GameState) {
+        gameState = newState
+    }
+
+    // Modificar el estado actual
+    fun modifyGameState(
+        update: (GameState) -> GameState
+    ) {
+        gameState = update(gameState)
+    }
+
+    // Generar un enemigo en una posición horizontal aleatoria
+    fun generateEnemy(canvasWidth: Float) {
+        val enemyWidth = 50f
+
+        val randomX = Random.nextFloat() *
+                (canvasWidth - enemyWidth).coerceAtLeast(0f)
+
+        val newEnemy = Enemy(
+            x = randomX,
+            y = 0f
+        )
+
+        modifyGameState { state ->
+            state.copy(
+                enemies = state.enemies + newEnemy
+            )
+        }
+    }
+
+    // Actualizar el movimiento de los enemigos
+    fun updateEnemies(
+        canvasHeight: Float,
+        speed: Float = 5f
+    ) {
+        modifyGameState { state ->
+
+            val updatedEnemies = state.enemies
+                .map { enemy ->
+                    enemyController.moveEnemy(
+                        enemy = enemy,
+                        speed = speed
+                    )
+                }
+                .filter { enemy ->
+                    enemy.y < canvasHeight
+                }
+
+            state.copy(
+                enemies = updatedEnemies
+            )
+        }
+    }
+}
