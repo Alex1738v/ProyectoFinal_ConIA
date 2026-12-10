@@ -1,3 +1,4 @@
+
 package com.example.game3231102.game
 
 import androidx.compose.foundation.layout.Box
@@ -15,80 +16,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.game3231102.controller.EnemyController
 import com.example.game3231102.controller.PlayerController
-import com.example.game3231102.model.Enemy
 import com.example.game3231102.model.Player
 import kotlinx.coroutines.delay
-import kotlin.random.Random
 
 @Composable
 fun GameScreen(
     modifier: Modifier = Modifier
 ) {
-    // Crear el administrador de la partida
+    // Administrador central de la partida
     val gameManager = remember { GameManager() }
 
-    // Obtener el estado observable del videojuego
+    // Estado observable
     val gameState = gameManager.gameState
 
-    // Crear los controladores
+    // Controlador del jugador
     val playerController = remember { PlayerController() }
-    val enemyController = remember { EnemyController() }
 
     // Dimensiones del escenario
     var canvasWidth by remember { mutableStateOf(0f) }
     var canvasHeight by remember { mutableStateOf(0f) }
 
-    // Generar enemigos aleatoriamente
-    fun generateEnemy() {
-        val enemyWidth = 50f
-
-        val randomX = Random.nextFloat() *
-                (canvasWidth - enemyWidth).coerceAtLeast(0f)
-
-        val newEnemy = Enemy(
-            x = randomX,
-            y = 0f
-        )
-
-        gameManager.modifyGameState { state ->
-            state.copy(
-                enemies = state.enemies + newEnemy
-            )
-        }
-    }
-
-    // Movimiento automático de los enemigos
+    // Actualización del movimiento de enemigos
     LaunchedEffect(canvasHeight) {
-        while (true) {
-            delay(30L)
-
-            gameManager.modifyGameState { state ->
-
-                val updatedEnemies = state.enemies
-                    .map { enemy ->
-                        enemyController.moveEnemy(
-                            enemy = enemy,
-                            speed = 5f
-                        )
-                    }
-                    .filter { enemy ->
-                        enemy.y < canvasHeight
-                    }
-
-                state.copy(
-                    enemies = updatedEnemies
-                )
+        if (canvasHeight > 0f) {
+            while (true) {
+                delay(30L)
+                gameManager.updateEnemies(canvasHeight)
             }
         }
     }
 
     // Generación periódica de enemigos
     LaunchedEffect(canvasWidth) {
-        while (true) {
-            delay(1500L)
-            generateEnemy()
+        if (canvasWidth > 0f) {
+            while (true) {
+                delay(1500L)
+                gameManager.generateEnemy(canvasWidth)
+            }
         }
     }
 
@@ -100,13 +65,12 @@ fun GameScreen(
             player = gameState.player,
             enemies = gameState.enemies,
 
-            // Obtener las dimensiones del escenario
+            // Obtener dimensiones e inicializar jugador
             onCanvasSizeChanged = { width, height ->
 
                 canvasWidth = width
                 canvasHeight = height
 
-                // Inicializar al jugador una sola vez
                 if (gameManager.gameState.player == null) {
 
                     gameManager.modifyGameState { state ->
@@ -124,7 +88,7 @@ fun GameScreen(
                 }
             },
 
-            // Controlar el movimiento táctil del jugador
+            // Movimiento táctil del jugador
             onPlayerDrag = { dragX, dragY ->
 
                 gameManager.gameState.player?.let { currentPlayer ->
