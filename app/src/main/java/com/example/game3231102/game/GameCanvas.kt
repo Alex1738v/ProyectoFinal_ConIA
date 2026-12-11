@@ -44,10 +44,11 @@ fun GameCanvas(
             color = Color.Black,
             size = size
         )
-        // Dibujar la nave como un rectángulo provisional
+        // Dibujar la nave como un rombo verde
         player?.let { ship ->
             val shipWidth = 60f
             val shipHeight = 50f
+
             val shipPath = Path().apply {
                 moveTo(
                     x = ship.x + shipWidth / 2f,
@@ -55,25 +56,46 @@ fun GameCanvas(
                 )
                 lineTo(
                     x = ship.x + shipWidth,
+                    y = ship.y + shipHeight / 2f
+                )
+                lineTo(
+                    x = ship.x + shipWidth / 2f,
                     y = ship.y + shipHeight
                 )
                 lineTo(
                     x = ship.x,
-                    y = ship.y + shipHeight
+                    y = ship.y + shipHeight / 2f
                 )
                 close()
             }
 
             drawPath(
                 path = shipPath,
-                color = Color.Blue
+                color = Color.Cyan
             )
         }
-        enemies.forEach{enemy->
-            drawRect(
-                color = Color.Red,
-                topLeft = Offset(enemy.x, enemy.y),
-                size = Size(enemy.width, enemy.height)
+        // Dibujar enemigos como triángulos invertidos blancos
+        enemies.forEach { enemy ->
+
+            val enemyPath = Path().apply {
+                moveTo(
+                    x = enemy.x,
+                    y = enemy.y
+                )
+                lineTo(
+                    x = enemy.x + enemy.width,
+                    y = enemy.y
+                )
+                lineTo(
+                    x = enemy.x + enemy.width / 2f,
+                    y = enemy.y + enemy.height
+                )
+                close()
+            }
+
+            drawPath(
+                path = enemyPath,
+                color = Color.White
             )
         }
     }

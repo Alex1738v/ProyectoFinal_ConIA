@@ -4,9 +4,15 @@ package com.example.game3231102.game
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+
+import com.example.game3231102.controller.BulletController
 import com.example.game3231102.controller.EnemyController
+
+import com.example.game3231102.model.Bullet
 import com.example.game3231102.model.Enemy
 import com.example.game3231102.model.GameState
+import com.example.game3231102.model.GameStatus
+
 import kotlin.random.Random
 
 class GameManager(
@@ -18,6 +24,8 @@ class GameManager(
         private set
 
     private val enemyController = EnemyController()
+
+    private val bulletController = BulletController()
 
     // Actualizar el estado completo
     fun updateGameState(newState: GameState) {
@@ -70,6 +78,58 @@ class GameManager(
 
             state.copy(
                 enemies = updatedEnemies
+            )
+        }
+    }
+
+    // Agregar un nuevo proyectil
+    fun addBullet(bullet: Bullet) {
+        modifyGameState { state ->
+            state.copy(
+                bullets = state.bullets + bullet
+            )
+        }
+    }
+
+    // Ejecutar disparo del jugador
+    fun shoot() {
+
+        // Verificar que la partida esté activa
+        if (gameState.status != GameStatus.PLAYING) {
+            return
+        }
+
+        // Verificar que exista un jugador
+        val player = gameState.player ?: return
+
+        // Crear proyectil desde la posición de la nave
+        val newBullet = bulletController.createBullet(
+            x = player.x + 27.5f,
+            y = player.y
+        )
+
+        // Agregar proyectil al estado
+        addBullet(newBullet)
+    }
+
+    // Actualizar todos los proyectiles
+    fun updateBullets() {
+        modifyGameState { state ->
+
+            val updatedBullets =
+                bulletController.updateBullets(state.bullets)
+
+            state.copy(
+                bullets = updatedBullets
+            )
+        }
+    }
+
+    // Retirar un proyectil
+    fun removeBullet(bullet: Bullet) {
+        modifyGameState { state ->
+            state.copy(
+                bullets = state.bullets - bullet
             )
         }
     }

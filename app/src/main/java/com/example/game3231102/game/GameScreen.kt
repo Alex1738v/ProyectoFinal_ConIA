@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.dp
 import com.example.game3231102.controller.PlayerController
 import com.example.game3231102.model.Player
 import kotlinx.coroutines.delay
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import com.example.game3231102.model.GameStatus
 
 @Composable
 fun GameScreen(
@@ -82,7 +85,8 @@ fun GameScreen(
                                 y = height - 50f - 120f,
                                 canvasWidth = width,
                                 canvasHeight = height
-                            )
+                            ),
+                            status = GameStatus.PLAYING
                         )
                     }
                 }
@@ -120,8 +124,22 @@ fun GameScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 40.dp)
+                .padding(bottom = 15.dp)
         ) {
+
+            Button(
+                onClick = {
+                    gameManager.shoot()
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Red
+                )
+            ) {
+                Text(
+                    text = "DISPARAR",
+                    color = Color.White
+                )
+            }
         }
     }
 }
