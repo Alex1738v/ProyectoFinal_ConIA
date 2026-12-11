@@ -3,13 +3,14 @@ package com.example.game3231102.game
 
 import com.example.game3231102.model.Bullet
 import com.example.game3231102.model.GameState
+import com.example.game3231102.model.Player
+import com.example.game3231102.model.GameStatus
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.example.game3231102.model.Player
-import com.example.game3231102.model.GameStatus
 
 class GameManagerTest {
 
@@ -81,10 +82,11 @@ class GameManagerTest {
         assertTrue(manager.gameState.bullets.isEmpty())
     }
 
-    // Prueba 6: comprobar actualización observable e inmutabilidad
+    // Prueba 6: comprobar inmutabilidad del estado
     @Test
     fun stateChangesWithoutModifyingOriginalState() {
         val originalBullet = Bullet(x = 100f, y = 400f)
+
         val originalState = GameState(
             bullets = listOf(originalBullet)
         )
@@ -129,7 +131,7 @@ class GameManagerTest {
         )
     }
 
-    // Prueba 8: impedir disparos en MENU
+    // Prueba 8: impedir disparos durante MENU
     @Test
     fun shootNotAllowedInMenu() {
 
@@ -160,6 +162,47 @@ class GameManagerTest {
 
         assertTrue(manager.gameState.bullets.isEmpty())
     }
+
+    // Prueba 10: generar varios proyectiles durante PLAYING
+    @Test
+    fun multipleShotsSuccessfullyWhenPlaying() {
+
+        val manager = GameManager(
+            initialState = GameState(
+                player = Player(),
+                status = GameStatus.PLAYING
+            )
+        )
+
+        manager.shoot()
+        manager.shoot()
+        manager.shoot()
+
+        assertEquals(3, manager.gameState.bullets.size)
+    }
+
+    // Prueba 11: impedir nuevos disparos cuando la partida no está activa
+    @Test
+    fun shotsStoppedWhenGameIsNotPlaying() {
+
+        val manager = GameManager(
+            initialState = GameState(
+                player = Player(),
+                status = GameStatus.PLAYING
+            )
+        )
+
+        manager.shoot()
+
+        assertEquals(1, manager.gameState.bullets.size)
+
+        manager.modifyGameState { state ->
+            state.copy(status = GameStatus.MENU)
+        }
+
+        manager.shoot()
+        manager.shoot()
+
+        assertEquals(1, manager.gameState.bullets.size)
+    }
 }
-
-

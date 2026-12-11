@@ -16,17 +16,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.game3231102.controller.PlayerController
-import com.example.game3231102.model.Player
-import kotlinx.coroutines.delay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+
+import com.example.game3231102.controller.PlayerController
+import com.example.game3231102.model.Player
 import com.example.game3231102.model.GameStatus
+
+import kotlinx.coroutines.delay
+
+// Intervalo entre disparos automáticos
+private const val AUTO_FIRE_INTERVAL = 500L
+
+// Intervalo de actualización de proyectiles
+private const val BULLET_UPDATE_INTERVAL = 30L
 
 @Composable
 fun GameScreen(
     modifier: Modifier = Modifier
 ) {
+
     // Administrador central de la partida
     val gameManager = remember { GameManager() }
 
@@ -42,7 +51,9 @@ fun GameScreen(
 
     // Actualización del movimiento de enemigos
     LaunchedEffect(canvasHeight) {
+
         if (canvasHeight > 0f) {
+
             while (true) {
                 delay(30L)
                 gameManager.updateEnemies(canvasHeight)
@@ -52,10 +63,36 @@ fun GameScreen(
 
     // Generación periódica de enemigos
     LaunchedEffect(canvasWidth) {
+
         if (canvasWidth > 0f) {
+
             while (true) {
                 delay(1500L)
                 gameManager.generateEnemy(canvasWidth)
+            }
+        }
+    }
+
+    // T05: Sistema de disparo automático
+    LaunchedEffect(gameState.status) {
+
+        if (gameState.status == GameStatus.PLAYING) {
+
+            while (true) {
+                delay(AUTO_FIRE_INTERVAL)
+                gameManager.shoot()
+            }
+        }
+    }
+
+    // T06: Actualización del movimiento de proyectiles
+    LaunchedEffect(canvasHeight) {
+
+        if (canvasHeight > 0f) {
+
+            while (true) {
+                delay(BULLET_UPDATE_INTERVAL)
+                gameManager.updateBullets()
             }
         }
     }
@@ -67,6 +104,7 @@ fun GameScreen(
         GameCanvas(
             player = gameState.player,
             enemies = gameState.enemies,
+            bullets = gameState.bullets,
 
             // Obtener dimensiones e inicializar jugador
             onCanvasSizeChanged = { width, height ->
@@ -129,6 +167,7 @@ fun GameScreen(
 
             Button(
                 onClick = {
+                    // Se conserva el disparo manual de T04
                     gameManager.shoot()
                 },
                 colors = ButtonDefaults.buttonColors(
