@@ -92,7 +92,7 @@ fun GameScreen(
 
             while (true) {
                 delay(BULLET_UPDATE_INTERVAL)
-                gameManager.updateBullets()
+                gameManager.updateBullets(canvasHeight)
             }
         }
     }

@@ -27,6 +27,12 @@ class GameManager(
 
     private val bulletController = BulletController()
 
+    // Intervalo mínimo entre disparos
+    private val MIN_SHOOT_INTERVAL = 500L
+
+    // Momento del último disparo
+    private var lastShootTime = 0L
+
     // Actualizar el estado completo
     fun updateGameState(newState: GameState) {
         gameState = newState
@@ -91,33 +97,49 @@ class GameManager(
         }
     }
 
-    // Ejecutar disparo del jugador
-    fun shoot() {
+    // Ejecutar disparo del jugador controlando la frecuencia
+    fun shoot(speed: Float = 10f) {
 
         // Verificar que la partida esté activa
         if (gameState.status != GameStatus.PLAYING) {
             return
         }
 
+        // Obtener el momento actual
+        val currentTime = System.currentTimeMillis()
+
+        // Controlar el intervalo entre disparos
+        if (currentTime - lastShootTime < MIN_SHOOT_INTERVAL) {
+            return
+        }
+
         // Verificar que exista un jugador
         val player = gameState.player ?: return
+
+        // Registrar el momento del disparo
+        lastShootTime = currentTime
 
         // Crear proyectil desde la posición de la nave
         val newBullet = bulletController.createBullet(
             x = player.x + 27.5f,
-            y = player.y
+            y = player.y,
+            speed = speed
         )
 
         // Agregar proyectil al estado
         addBullet(newBullet)
     }
 
-    // Actualizar todos los proyectiles
-    fun updateBullets() {
+    // Actualizar y eliminar proyectiles fuera del escenario
+    fun updateBullets(canvasHeight: Float) {
+
         modifyGameState { state ->
 
             val updatedBullets =
-                bulletController.updateBullets(state.bullets)
+                bulletController.updateBullets(
+                    bullets = state.bullets,
+                    canvasHeight = canvasHeight
+                )
 
             state.copy(
                 bullets = updatedBullets
