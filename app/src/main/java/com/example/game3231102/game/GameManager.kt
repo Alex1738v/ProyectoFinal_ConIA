@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 
 import com.example.game3231102.controller.BulletController
 import com.example.game3231102.controller.EnemyController
+import com.example.game3231102.controller.CollisionController
 
 import com.example.game3231102.model.Bullet
 import com.example.game3231102.model.Enemy
@@ -26,6 +27,8 @@ class GameManager(
     private val enemyController = EnemyController()
 
     private val bulletController = BulletController()
+
+    private val collisionController = CollisionController()
 
     // Intervalo mínimo entre disparos
     private val MIN_SHOOT_INTERVAL = 500L
@@ -154,5 +157,30 @@ class GameManager(
                 bullets = state.bullets - bullet
             )
         }
+    }
+
+    // Detectar impactos entre proyectiles y enemigos
+    fun detectBulletEnemyCollisions(): List<Pair<Bullet, Enemy>> {
+
+        val currentState = gameState
+
+        return currentState.bullets
+            .filter { bullet -> bullet.isActive }
+            .flatMap { bullet ->
+
+                currentState.enemies.mapNotNull { enemy ->
+
+                    if (
+                        collisionController.checkBulletEnemyCollision(
+                            bullet = bullet,
+                            enemy = enemy
+                        )
+                    ) {
+                        bullet to enemy
+                    } else {
+                        null
+                    }
+                }
+            }
     }
 }

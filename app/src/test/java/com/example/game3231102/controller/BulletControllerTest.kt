@@ -68,7 +68,10 @@ class BulletControllerTest {
             Bullet(x = 300f, y = 200f)
         )
 
-        val updatedBullets = controller.updateBullets(bullets)
+        val updatedBullets = controller.updateBullets(
+            bullets = bullets,
+            canvasHeight = 800f
+        )
 
         assertEquals(3, updatedBullets.size)
         assertEquals(390f, updatedBullets[0].y, 0.001f)
@@ -101,7 +104,10 @@ class BulletControllerTest {
             Bullet(x = 200f, y = 300f)
         )
 
-        val updatedBullets = controller.updateBullets(bullets)
+        val updatedBullets = controller.updateBullets(
+            bullets = bullets,
+            canvasHeight = 800f
+        )
 
         assertEquals(400f, bullets[0].y, 0.001f)
         assertEquals(300f, bullets[1].y, 0.001f)

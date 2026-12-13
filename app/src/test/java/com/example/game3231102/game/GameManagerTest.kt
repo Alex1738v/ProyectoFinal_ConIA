@@ -61,7 +61,7 @@ class GameManagerTest {
             )
         )
 
-        manager.updateBullets()
+        manager.updateBullets(canvasHeight = 800f)
 
         assertEquals(
             390f,
