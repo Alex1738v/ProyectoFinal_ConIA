@@ -17,12 +17,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import com.example.game3231102.model.Player
 import com.example.game3231102.model.Enemy
 import com.example.game3231102.model.Bullet
+import com.example.game3231102.model.Explosion
 
 @Composable
 fun GameCanvas(
     player: Player?,
     enemies: List<Enemy>,
     bullets: List<Bullet>,
+    explosions: List<Explosion>,
     onCanvasSizeChanged: (width: Float, height: Float) -> Unit,
     onPlayerDrag: (Float, Float) -> Unit,
     modifier: Modifier = Modifier
@@ -123,6 +125,25 @@ fun GameCanvas(
                     )
                 )
             }
+        }
+
+        // T08: Dibujar explosiones
+        explosions.forEach { explosion ->
+
+            val radius = 10f + explosion.progress * 25f
+            val alpha = 1f - explosion.progress
+
+            drawCircle(
+                color = Color.Yellow.copy(alpha = alpha),
+                radius = radius,
+                center = Offset(explosion.x, explosion.y)
+            )
+
+            drawCircle(
+                color = Color.Red.copy(alpha = alpha),
+                radius = radius * 0.6f,
+                center = Offset(explosion.x, explosion.y)
+            )
         }
     }
 }

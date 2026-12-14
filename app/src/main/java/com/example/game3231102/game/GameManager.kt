@@ -13,6 +13,7 @@ import com.example.game3231102.model.Bullet
 import com.example.game3231102.model.Enemy
 import com.example.game3231102.model.GameState
 import com.example.game3231102.model.GameStatus
+import com.example.game3231102.model.Explosion
 
 import kotlin.random.Random
 
@@ -183,4 +184,98 @@ class GameManager(
                 }
             }
     }
+
+
+    // Eliminar enemigos y proyectiles que reciben impactos
+    fun destroyHitEnemies(): Int {
+
+        var destroyedEnemies = 0
+
+        modifyGameState { state ->
+
+            val hitBulletIndexes = mutableSetOf<Int>()
+            val hitEnemyIndexes = mutableSetOf<Int>()
+
+            state.bullets.forEachIndexed { bulletIndex, bullet ->
+
+                if (!bullet.isActive) return@forEachIndexed
+
+                // Buscar el primer enemigo impactado por este proyectil
+                val enemyIndex = state.enemies.indices.firstOrNull { index ->
+
+                    index !in hitEnemyIndexes &&
+                            collisionController.checkBulletEnemyCollision(
+                                bullet = bullet,
+                                enemy = state.enemies[index]
+                            )
+                }
+
+                if (enemyIndex != null) {
+                    hitBulletIndexes.add(bulletIndex)
+                    hitEnemyIndexes.add(enemyIndex)
+                }
+            }
+
+            destroyedEnemies = hitEnemyIndexes.size
+
+            state.copy(
+                bullets = state.bullets.filterIndexed { index, _ ->
+                    index !in hitBulletIndexes
+                },
+                enemies = state.enemies.filterIndexed { index, _ ->
+                    index !in hitEnemyIndexes
+                },
+                explosions = state.explosions + hitEnemyIndexes.map { index ->
+                    val enemy = state.enemies[index]
+
+                    Explosion(
+                        x = enemy.x + enemy.width / 2f,
+                        y = enemy.y + enemy.height / 2f
+                    )
+                }
+            )
+        }
+
+        return destroyedEnemies
+    }
+
+    // T08: Actualizar duración de las explosiones
+    fun updateExplosions() {
+
+        modifyGameState { state ->
+
+            val updatedExplosions = state.explosions
+                .map { explosion ->
+                    explosion.copy(
+                        progress = explosion.progress + 0.06f
+                    )
+                }
+                .filter { explosion ->
+                    explosion.progress < 1f
+                }
+
+            state.copy(
+                explosions = updatedExplosions
+            )
+        }
+    }
+
+    // T07: Detectar colisiones entre enemigos y jugador
+    fun detectPlayerEnemyCollision(): Boolean {
+
+        val currentState = gameState
+
+        // Verificar que exista un jugador
+        val player = currentState.player ?: return false
+
+        // Comprobar si algún enemigo toca al jugador
+        return currentState.enemies.any { enemy ->
+
+            collisionController.checkPlayerEnemyCollision(
+                player = player,
+                enemy = enemy
+            )
+        }
+    }
+
 }

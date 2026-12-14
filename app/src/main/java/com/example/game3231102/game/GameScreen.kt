@@ -85,15 +85,30 @@ fun GameScreen(
         }
     }
 
-    // T06: Actualización del movimiento de proyectiles
+    // HU-03-T04: actualizar la posición, comprobar colisiones y eliminar los enemigos impactados
     LaunchedEffect(canvasHeight) {
 
         if (canvasHeight > 0f) {
 
             while (true) {
                 delay(BULLET_UPDATE_INTERVAL)
+
                 gameManager.updateBullets(canvasHeight)
+                gameManager.destroyHitEnemies()
+
+                // Detectar impactos y destruir enemigos
+                gameManager.destroyHitEnemies()
             }
+        }
+
+    }
+
+    // T08: Actualización de las explosiones
+    LaunchedEffect(Unit) {
+
+        while (true) {
+            delay(30L)
+            gameManager.updateExplosions()
         }
     }
 
@@ -105,6 +120,7 @@ fun GameScreen(
             player = gameState.player,
             enemies = gameState.enemies,
             bullets = gameState.bullets,
+            explosions = gameState.explosions,
 
             // Obtener dimensiones e inicializar jugador
             onCanvasSizeChanged = { width, height ->
