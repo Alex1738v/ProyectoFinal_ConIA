@@ -238,7 +238,7 @@ fun GameScreen(
                     gameManager.shoot()
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Red
+                    containerColor = Color.Green
                 ),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
