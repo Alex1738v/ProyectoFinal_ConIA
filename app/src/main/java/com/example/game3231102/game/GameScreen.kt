@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 
 import com.example.game3231102.controller.PlayerController
 import com.example.game3231102.model.Player
@@ -236,11 +237,17 @@ fun GameScreen(
                 onClick = {
                     gameManager.shoot()
                 },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Red
+                ),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 15.dp)
             ) {
-                Text("DISPARAR")
+                Text(
+                    text = "DISPARAR",
+                    color = Color.White
+                )
             }
         }
 
