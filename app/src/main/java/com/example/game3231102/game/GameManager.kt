@@ -14,6 +14,7 @@ import com.example.game3231102.model.Enemy
 import com.example.game3231102.model.GameState
 import com.example.game3231102.model.GameStatus
 import com.example.game3231102.model.Explosion
+import com.example.game3231102.model.Player
 
 import kotlin.random.Random
 
@@ -21,36 +22,33 @@ class GameManager(
     initialState: GameState = GameState()
 ) {
 
-    // Estado observable de la partida
     var gameState: GameState by mutableStateOf(initialState)
         private set
 
     private val enemyController = EnemyController()
-
     private val bulletController = BulletController()
-
     private val collisionController = CollisionController()
 
-    // Intervalo mínimo entre disparos
     private val MIN_SHOOT_INTERVAL = 500L
-
-    // Momento del último disparo
     private var lastShootTime = 0L
 
-    // Actualizar el estado completo
+    // Puntuación necesaria para alcanzar la victoria
+    private val VICTORY_SCORE = 100
+
     fun updateGameState(newState: GameState) {
         gameState = newState
     }
 
-    // Modificar el estado actual
     fun modifyGameState(
         update: (GameState) -> GameState
     ) {
         gameState = update(gameState)
     }
 
-    // Generar un enemigo en una posición horizontal aleatoria
     fun generateEnemy(canvasWidth: Float) {
+
+        if (gameState.status != GameStatus.PLAYING) return
+
         val enemyWidth = 50f
 
         val randomX = Random.nextFloat() *
@@ -68,11 +66,13 @@ class GameManager(
         }
     }
 
-    // Actualizar el movimiento de los enemigos
     fun updateEnemies(
         canvasHeight: Float,
         speed: Float = 5f
     ) {
+
+        if (gameState.status != GameStatus.PLAYING) return
+
         modifyGameState { state ->
 
             val updatedEnemies = state.enemies
@@ -92,8 +92,10 @@ class GameManager(
         }
     }
 
-    // Agregar un nuevo proyectil
     fun addBullet(bullet: Bullet) {
+
+        if (gameState.status != GameStatus.PLAYING) return
+
         modifyGameState { state ->
             state.copy(
                 bullets = state.bullets + bullet
@@ -101,49 +103,37 @@ class GameManager(
         }
     }
 
-    // Ejecutar disparo del jugador controlando la frecuencia
     fun shoot(speed: Float = 10f) {
 
-        // Verificar que la partida esté activa
-        if (gameState.status != GameStatus.PLAYING) {
-            return
-        }
+        if (gameState.status != GameStatus.PLAYING) return
 
-        // Obtener el momento actual
         val currentTime = System.currentTimeMillis()
 
-        // Controlar el intervalo entre disparos
-        if (currentTime - lastShootTime < MIN_SHOOT_INTERVAL) {
-            return
-        }
+        if (currentTime - lastShootTime < MIN_SHOOT_INTERVAL) return
 
-        // Verificar que exista un jugador
         val player = gameState.player ?: return
 
-        // Registrar el momento del disparo
         lastShootTime = currentTime
 
-        // Crear proyectil desde la posición de la nave
         val newBullet = bulletController.createBullet(
             x = player.x + 27.5f,
             y = player.y,
             speed = speed
         )
 
-        // Agregar proyectil al estado
         addBullet(newBullet)
     }
 
-    // Actualizar y eliminar proyectiles fuera del escenario
     fun updateBullets(canvasHeight: Float) {
+
+        if (gameState.status != GameStatus.PLAYING) return
 
         modifyGameState { state ->
 
-            val updatedBullets =
-                bulletController.updateBullets(
-                    bullets = state.bullets,
-                    canvasHeight = canvasHeight
-                )
+            val updatedBullets = bulletController.updateBullets(
+                bullets = state.bullets,
+                canvasHeight = canvasHeight
+            )
 
             state.copy(
                 bullets = updatedBullets
@@ -151,8 +141,8 @@ class GameManager(
         }
     }
 
-    // Retirar un proyectil
     fun removeBullet(bullet: Bullet) {
+
         modifyGameState { state ->
             state.copy(
                 bullets = state.bullets - bullet
@@ -160,10 +150,13 @@ class GameManager(
         }
     }
 
-    // Detectar impactos entre proyectiles y enemigos
     fun detectBulletEnemyCollisions(): List<Pair<Bullet, Enemy>> {
 
         val currentState = gameState
+
+        if (currentState.status != GameStatus.PLAYING) {
+            return emptyList()
+        }
 
         return currentState.bullets
             .filter { bullet -> bullet.isActive }
@@ -185,9 +178,9 @@ class GameManager(
             }
     }
 
-
-    // Eliminar enemigos y proyectiles que reciben impactos
     fun destroyHitEnemies(): Int {
+
+        if (gameState.status != GameStatus.PLAYING) return 0
 
         var destroyedEnemies = 0
 
@@ -200,7 +193,6 @@ class GameManager(
 
                 if (!bullet.isActive) return@forEachIndexed
 
-                // Buscar el primer enemigo impactado por este proyectil
                 val enemyIndex = state.enemies.indices.firstOrNull { index ->
 
                     index !in hitEnemyIndexes &&
@@ -218,6 +210,14 @@ class GameManager(
 
             destroyedEnemies = hitEnemyIndexes.size
 
+            val newScore = state.score + destroyedEnemies * 10
+
+            val newStatus = if (newScore >= VICTORY_SCORE) {
+                GameStatus.VICTORY
+            } else {
+                state.status
+            }
+
             state.copy(
                 bullets = state.bullets.filterIndexed { index, _ ->
                     index !in hitBulletIndexes
@@ -232,14 +232,15 @@ class GameManager(
                         x = enemy.x + enemy.width / 2f,
                         y = enemy.y + enemy.height / 2f
                     )
-                }
+                },
+                score = newScore,
+                status = newStatus
             )
         }
 
         return destroyedEnemies
     }
 
-    // T08: Actualizar duración de las explosiones
     fun updateExplosions() {
 
         modifyGameState { state ->
@@ -260,13 +261,14 @@ class GameManager(
         }
     }
 
-    // HU-04-T03: Detectar impacto y descontar una vida
+    // HU-04-T05: Detectar impacto y controlar derrota
     fun handlePlayerEnemyCollision(): Boolean {
 
         var collisionDetected = false
 
         modifyGameState { state ->
 
+            // No procesar impactos si la partida terminó
             if (state.status != GameStatus.PLAYING) {
                 return@modifyGameState state
             }
@@ -274,7 +276,6 @@ class GameManager(
             val player = state.player
                 ?: return@modifyGameState state
 
-            // Identificar enemigos que impactaron la nave
             val hitEnemies = state.enemies.filter { enemy ->
 
                 collisionController.checkPlayerEnemyCollision(
@@ -289,10 +290,22 @@ class GameManager(
 
             collisionDetected = true
 
+            val remainingLives = (state.lives - 1).coerceAtLeast(0)
+
             state.copy(
-                lives = (state.lives - 1).coerceAtLeast(0),
+                lives = remainingLives,
                 enemies = state.enemies.filterNot {
                     it in hitEnemies
+                },
+                status = if (remainingLives == 0) {
+                    GameStatus.GAME_OVER
+                } else {
+                    state.status
+                },
+                bullets = if (remainingLives == 0) {
+                    emptyList()
+                } else {
+                    state.bullets
                 }
             )
         }
@@ -300,16 +313,66 @@ class GameManager(
         return collisionDetected
     }
 
+    // Controlar daño y finalización de la partida
     fun damagePlayer() {
-
-        if (gameState.status != GameStatus.PLAYING) return
 
         modifyGameState { state ->
 
+            if (state.status != GameStatus.PLAYING) {
+                return@modifyGameState state
+            }
+
+            val remainingLives = (state.lives - 1).coerceAtLeast(0)
+
             state.copy(
-                lives = (state.lives - 1).coerceAtLeast(0)
+                lives = remainingLives,
+                status = if (remainingLives == 0) {
+                    GameStatus.GAME_OVER
+                } else {
+                    state.status
+                },
+                bullets = if (remainingLives == 0) {
+                    emptyList()
+                } else {
+                    state.bullets
+                }
             )
         }
     }
 
+    // Pausar partida
+    fun pauseGame() {
+
+        if (gameState.status == GameStatus.PLAYING) {
+            modifyGameState {
+                it.copy(status = GameStatus.PAUSED)
+            }
+        }
+    }
+
+    // Reanudar partida
+    fun resumeGame() {
+
+        if (gameState.status == GameStatus.PAUSED) {
+            modifyGameState {
+                it.copy(status = GameStatus.PLAYING)
+            }
+        }
+    }
+
+    // Reiniciar partida
+    fun restartGame(initialPlayer: Player) {
+
+        lastShootTime = 0L
+
+        modifyGameState {
+
+            GameState(
+                player = initialPlayer,
+                lives = 3,
+                score = 0,
+                status = GameStatus.PLAYING
+            )
+        }
+    }
 }

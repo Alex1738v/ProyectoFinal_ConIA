@@ -8,5 +8,8 @@ data class GameState(
     val explosions: List<Explosion> = emptyList(),
     val score: Int = 0,
     val lives: Int = 3,
-    val status: GameStatus = GameStatus.MENU
+    val status: GameStatus = GameStatus.MENU,
+
+    // HU-04-T04: Momento en que termina la invulnerabilidad
+    val invulnerableUntilMillis: Long = 0L
 )
