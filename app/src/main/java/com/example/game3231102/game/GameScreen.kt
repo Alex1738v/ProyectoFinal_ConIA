@@ -96,13 +96,11 @@ fun GameScreen(
                 gameManager.updateBullets(canvasHeight)
                 gameManager.destroyHitEnemies()
 
-                // Detectar impactos y destruir enemigos
-                gameManager.destroyHitEnemies()
+                // HU-04-T03: Detectar impactos contra el jugador
+                gameManager.handlePlayerEnemyCollision()
             }
         }
-
     }
-
     // T08: Actualización de las explosiones
     LaunchedEffect(Unit) {
 
@@ -174,6 +172,14 @@ fun GameScreen(
             modifier = Modifier.align(Alignment.TopCenter),
             color = Color.White
         )
+
+        /*Text(
+            text = "Vidas: ${gameState.lives}",
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp),
+            color = Color.White
+        )*/
 
         Column(
             modifier = Modifier

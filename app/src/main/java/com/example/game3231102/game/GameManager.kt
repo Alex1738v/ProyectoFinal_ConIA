@@ -260,20 +260,54 @@ class GameManager(
         }
     }
 
-    // T07: Detectar colisiones entre enemigos y jugador
-    fun detectPlayerEnemyCollision(): Boolean {
+    // HU-04-T03: Detectar impacto y descontar una vida
+    fun handlePlayerEnemyCollision(): Boolean {
 
-        val currentState = gameState
+        var collisionDetected = false
 
-        // Verificar que exista un jugador
-        val player = currentState.player ?: return false
+        modifyGameState { state ->
 
-        // Comprobar si algún enemigo toca al jugador
-        return currentState.enemies.any { enemy ->
+            if (state.status != GameStatus.PLAYING) {
+                return@modifyGameState state
+            }
 
-            collisionController.checkPlayerEnemyCollision(
-                player = player,
-                enemy = enemy
+            val player = state.player
+                ?: return@modifyGameState state
+
+            // Identificar enemigos que impactaron la nave
+            val hitEnemies = state.enemies.filter { enemy ->
+
+                collisionController.checkPlayerEnemyCollision(
+                    player = player,
+                    enemy = enemy
+                )
+            }
+
+            if (hitEnemies.isEmpty()) {
+                return@modifyGameState state
+            }
+
+            collisionDetected = true
+
+            state.copy(
+                lives = (state.lives - 1).coerceAtLeast(0),
+                enemies = state.enemies.filterNot {
+                    it in hitEnemies
+                }
+            )
+        }
+
+        return collisionDetected
+    }
+
+    fun damagePlayer() {
+
+        if (gameState.status != GameStatus.PLAYING) return
+
+        modifyGameState { state ->
+
+            state.copy(
+                lives = (state.lives - 1).coerceAtLeast(0)
             )
         }
     }
